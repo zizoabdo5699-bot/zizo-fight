@@ -211,7 +211,7 @@
   // ---------------------------------------------------------------- assets
   const IMG = { pl: null, foe: null };
   let assetsReady = false;
-  const SPRITE_FILES = ['sprites_a.js', 'sprites_b.js', 'sprites_c.js'];
+  const SPRITE_FILES = ['sprites_a.js?v=5', 'sprites_b.js?v=5', 'sprites_c.js?v=5'];
   function loadScript(src) {
     return new Promise((res) => {
       const s = document.createElement('script');
@@ -222,7 +222,7 @@
   function loadAssets() {
     Promise.all(SPRITE_FILES.map(loadScript)).then(() => {
       const SPR = window.SPR || {};
-      const jobs = [['pl', 'pl.png'], ['foe', 'foe.png'], ['foe2', 'foe2.png'], ['foe3', 'foe3.png']].map(([k, src]) => new Promise((res) => {
+      const jobs = [['pl', 'pl.png?v=5'], ['foe', 'foe.png?v=5'], ['foe2', 'foe2.png?v=5'], ['foe3', 'foe3.png?v=5']].map(([k, src]) => new Promise((res) => {
         const im = new Image();
         im.onload = () => { IMG[k] = im; res(); };
         im.onerror = () => res();
