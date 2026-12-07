@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#050a24">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="زيزو فايت">
+<title>زيزو فايت</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="fonts.css">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { height:100%; overflow:hidden; background:#050a24; }
+  body {
+    font-family:'Almarai', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    color:#fff; user-select:none; -webkit-user-select:none; touch-action:none;
+    overscroll-behavior:none;
+  }
+  #app { position:fixed; inset:0; overflow:hidden; }
+  #cv { position:absolute; inset:0; width:100%; height:100%; display:block; }
+
+  /* ---------- HUD ---------- */
+  #hud {
+    position:absolute; top:0; left:0; right:0; padding:calc(10px + env(safe-area-inset-top)) 12px 0;
+    display:flex; gap:8px; align-items:flex-start; direction:ltr; pointer-events:none; z-index:6;
+    opacity:0; transition:opacity .25s;
+  }
+  #hud.on { opacity:1; }
+  .bar { flex:1 1 0; min-width:0; }
+  .bar .nm {
+    font-size:13px; font-weight:700; letter-spacing:.2px; margin-bottom:5px;
+    text-shadow:0 1px 3px #000a; white-space:nowrap;
+  }
+  .bar.right .nm { text-align:right; }
+  .track {
+    height:15px; border-radius:9px; background:#0b0f24cc; border:1.5px solid #ffffff2e;
+    overflow:hidden; position:relative; box-shadow:0 2px 8px #0006, inset 0 1px 0 #ffffff18;
+  }
+  .track .lag { position:absolute; inset:0; background:#ff5a3c; transform-origin:left center; transition:transform .35s ease-out .18s; }
+  .track .fill { position:absolute; inset:0; background:linear-gradient(180deg,#ffd166,#ff9f1c 55%,#f4820b); transform-origin:left center; transition:transform .12s linear; }
+  .bar.right .track .lag, .bar.right .track .fill { transform-origin:right center; }
+  .bar.right .track .fill { background:linear-gradient(180deg,#8fd6ff,#4aa3ff 55%,#2b7fe0); }
+  .mid { flex:0 0 84px; text-align:center; }
+  #timer {
+    font-size:26px; font-weight:800; line-height:1; letter-spacing:.5px;
+    text-shadow:0 2px 6px #000a; font-variant-numeric:tabular-nums;
+  }
+  #pips { display:flex; gap:5px; justify-content:center; margin-top:6px; }
+  #pips i { width:9px; height:9px; border-radius:50%; background:#ffffff2b; border:1px solid #ffffff44; display:block; }
+  #pips i.on { background:#ffd166; border-color:#ffd166; box-shadow:0 0 8px #ffd16699; }
+  #pips.foe i.on { background:#4aa3ff; border-color:#4aa3ff; box-shadow:0 0 8px #4aa3ff99; }
+  #pipsL, #pipsR { display:flex; gap:4px; }
+  #pips { gap:14px; }
+
+  /* ---------- banner ---------- */
+  #banner {
+    position:absolute; left:0; right:0; top:25%; text-align:center; z-index:7; pointer-events:none;
+    font-size:44px; font-weight:800; color:#fff; opacity:0; transform:scale(.7);
+    text-shadow:0 4px 18px #000c, 0 0 30px #ff9f1c66; transition:opacity .18s, transform .18s;
+  }
+  #banner.on { opacity:1; transform:scale(1); }
+  #banner.small { font-size:26px; }
+
+  /* ---------- screens ---------- */
+  .screen {
+    position:absolute; inset:0; z-index:9; display:flex; flex-direction:column; align-items:center;
+    justify-content:center; gap:12px; padding:24px;
+    background:linear-gradient(180deg, rgba(5,10,36,0.10) 0%, rgba(7,12,40,0.72) 34%, rgba(5,10,36,0.94) 100%);
+    backdrop-filter:blur(2px);
+  }
+  .screen.hide { display:none; }
+  .card {
+    width:min(100%, 360px); border-radius:26px; padding:22px 18px 18px;
+    background:linear-gradient(180deg,#151a3ce8,#0b1030f2);
+    border:1px solid #ffffff1f; box-shadow:0 18px 50px #000a, inset 0 1px 0 #ffffff14;
+    display:flex; flex-direction:column; align-items:center; gap:14px;
+  }
+  .logo { font-size:38px; font-weight:800; line-height:1.05; text-align:center;
+    background:linear-gradient(180deg,#fff,#ffd166 60%,#ff9f1c); -webkit-background-clip:text; background-clip:text; color:transparent;
+    filter:drop-shadow(0 4px 14px #ff9f1c44); }
+  .sub { font-size:13px; color:#ffffffa8; text-align:center; line-height:1.6; }
+  .btn {
+    width:100%; border:0; border-radius:16px; padding:14px 16px; font-family:inherit; font-size:17px; font-weight:800;
+    color:#2a1400; background:linear-gradient(180deg,#ffc45c,#ff9f1c 60%,#f4820b);
+    box-shadow:0 6px 0 #b85d00, 0 10px 22px #ff9f1c33; cursor:pointer; transition:transform .06s, box-shadow .06s;
+  }
+  .btn:active { transform:translateY(3px); box-shadow:0 3px 0 #b85d00, 0 6px 14px #ff9f1c2e; }
+  .btn.ghost {
+    color:#fff; background:#ffffff14; box-shadow:none; border:1px solid #ffffff24; font-weight:700; font-size:15px; padding:11px 14px;
+  }
+  .btn.ghost:active { transform:translateY(1px); }
+  .row { display:flex; gap:10px; width:100%; }
+  .ver { font-size:11px; color:#ffffff5e; margin-top:2px; }
+  .stat { display:flex; gap:14px; font-size:13px; color:#ffffffa8; }
+  .stat b { color:#ffd166; }
+
+  /* ---------- controls ---------- */
+  #pad {
+    position:absolute; left:0; right:0; bottom:0; z-index:8; padding:0 14px calc(12px + env(safe-area-inset-bottom));
+    display:flex; justify-content:space-between; align-items:flex-end; gap:10px; direction:ltr;
+    opacity:0; transition:opacity .2s; pointer-events:none;
+  }
+  #pad.on { opacity:1; pointer-events:auto; }
+  .dpad { display:flex; gap:10px; }
+  .acts { display:grid; grid-template-columns:repeat(2, 1fr); gap:10px; }
+  .k {
+    width:70px; height:70px; border-radius:50%; border:1.5px solid #ffffff2e;
+    background:radial-gradient(circle at 50% 30%, #ffffff22, #ffffff0a 70%), #0b1030b8;
+    color:#fff; font-family:inherit; font-size:14px; font-weight:800; letter-spacing:.2px;
+    display:flex; align-items:center; justify-content:center; box-shadow:0 6px 18px #0007, inset 0 1px 0 #ffffff20;
+    cursor:pointer; transition:transform .06s, background .1s;
+  }
+  .k:active, .k.hold { transform:scale(.93); background:radial-gradient(circle at 50% 30%, #ffd16655, #ff9f1c22 70%), #131a44cc; }
+  .k.move { width:74px; height:74px; font-size:22px; }
+  .k.punch { background:radial-gradient(circle at 50% 30%, #ff8a5c44, #ff5a3c22 70%), #241028b8; }
+  .k.kick { background:radial-gradient(circle at 50% 30%, #ffd16644, #ff9f1c22 70%), #2a1e08b8; }
+  .k.block { background:radial-gradient(circle at 50% 30%, #6cc8ff44, #2b7fe022 70%), #0a1a2eb8; }
+  .k.jump { background:radial-gradient(circle at 50% 30%, #b48cff44, #7a5cff22 70%), #170e2eb8; }
+  .k.wide { width:auto; height:52px; border-radius:16px; font-size:15px; grid-column:1 / 3; letter-spacing:.4px; }
+  .k.fin { background:radial-gradient(circle at 50% 30%, #7a5cff33, #2b1a5e22 70%), #140d28b8; color:#cbb9ff; }
+  .k.fin.ready { color:#1c1200; background:linear-gradient(180deg,#ffd166,#ff9f1c); border-color:#ffe6a8; box-shadow:0 0 22px #ffd16688, 0 6px 18px #0007; animation:pulse .9s ease-in-out infinite; }
+  @keyframes pulse { 0%,100% { transform:scale(1); } 50% { transform:scale(1.045); } }
+  .meter { height:6px; border-radius:4px; background:#ffffff1f; margin-top:6px; overflow:hidden; }
+  .meter i { display:block; height:100%; width:100%; transform:scaleX(0); transform-origin:left center; background:linear-gradient(90deg,#7a5cff,#ffd166); transition:transform .12s linear; }
+  #foeIdx { font-size:11px; color:#ffffff8a; margin-top:6px; letter-spacing:.3px; }
+  @media (max-height:700px) {
+    .k { width:62px; height:62px; font-size:13px; }
+    .k.move { width:66px; height:66px; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="cv"></canvas>
+
+  <div id="hud">
+    <div class="bar left">
+      <div class="nm">زيزو</div>
+      <div class="track"><div class="lag" id="lag1"></div><div class="fill" id="hp1"></div></div>
+      <div class="meter"><i id="meterFill"></i></div>
+    </div>
+    <div class="mid">
+      <div id="timer">60</div>
+      <div id="foeIdx">١ / ٣</div>
+    </div>
+    <div class="bar right">
+      <div class="nm" id="foeName">البلطجي</div>
+      <div class="track"><div class="lag" id="lag2"></div><div class="fill" id="hp2"></div></div>
+    </div>
+  </div>
+
+  <div id="banner"></div>
+
+  <div id="pad">
+    <div class="dpad">
+      <button class="k move" id="btnL" aria-label="شمال">◀</button>
+      <button class="k move" id="btnR" aria-label="يمين">▶</button>
+    </div>
+    <div class="acts">
+      <button class="k punch" id="btnP">لكمة</button>
+      <button class="k kick" id="btnK">رِكلة</button>
+      <button class="k block" id="btnB">صد</button>
+      <button class="k jump" id="btnJ">نطة</button>
+      <button class="k fin wide" id="btnF">فينشر</button>
+    </div>
+  </div>
+
+  <div id="menu" class="screen">
+    <div class="card">
+      <div class="logo">زيزو فايت</div>
+      <div class="sub">لكمات وركلات وصد. اقتل الخصم في 3 جولات.</div>
+      <button class="btn" id="btnStart">يلا نبدأ</button>
+      <div class="row">
+        <button class="btn ghost" id="btnSound">الصوت: مفتوح</button>
+        <button class="btn ghost" id="btnHow">إزاي ألعب</button>
+      </div>
+      <div class="stat"><span>أحسن نتيجة</span><b id="menuWins">—</b></div>
+      <div class="ver">الإصدار v1</div>
+    </div>
+  </div>
+
+  <div id="how" class="screen hide">
+    <div class="card">
+      <div class="logo" style="font-size:26px">إزاي ألعب</div>
+      <div class="sub" style="text-align:right">
+        ◀ ▶ تمشي قدام وورا<br>
+        نطة: تنط فوق الخصم<br>
+        لكمة: سريعة وقريبة<br>
+        رِكلة: أقوى وأبعد بس أبطأ<br>
+        صد: تصد الضربة وتاخد ضرر بسيط<br><br>
+        خلّي صحته تخلص قبل الوقت. 3 جولات، اللي يكسب جولتين يكسب الماتش.
+      </div>
+      <button class="btn" id="btnHowClose">تمام</button>
+    </div>
+  </div>
+
+  <div id="over" class="screen hide">
+    <div class="card">
+      <div class="logo" id="overTitle">كسبت</div>
+      <div class="sub" id="overSub" dir="ltr">2 - 0</div>
+      <button class="btn" id="btnAgain">تاني</button>
+      <button class="btn ghost" id="btnHome">القائمة</button>
+    </div>
+  </div>
+
+  <div id="pause" class="screen hide">
+    <div class="card">
+      <div class="logo" style="font-size:28px">وقفة</div>
+      <button class="btn" id="btnResume">كمّل</button>
+      <button class="btn ghost" id="btnRestart">من الأول</button>
+      <button class="btn ghost" id="btnQuit">القائمة</button>
+    </div>
+  </div>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
