@@ -22,9 +22,9 @@
   const CELL_W = 820, CELL_H = 660, CELLS = 4, SHEET_GROUND = 620, CHAR_PX = 520;
 
   const FOES = [
-    { key: 'f', img: 'foe',  name: 'البلطجي', hp: 100, dmg: 0.74, spd: 1.00, reach: 1.00, ai: 1.00 },
-    { key: 'g', img: 'foe2', name: 'الجبل',   hp: 130, dmg: 0.92, spd: 0.86, reach: 1.06, ai: 1.12 },
-    { key: 'h', img: 'foe3', name: 'المعلم',  hp: 115, dmg: 0.86, spd: 1.14, reach: 1.10, ai: 1.24 }
+    { key: 'f', img: 'foe',  name: 'البلطجي', hp: 100, dmg: 0.50, spd: 1.00, reach: 1.00, ai: 1.00 },
+    { key: 'g', img: 'foe2', name: 'الجبل',   hp: 130, dmg: 0.62, spd: 0.86, reach: 1.06, ai: 1.12 },
+    { key: 'h', img: 'foe3', name: 'المعلم',  hp: 115, dmg: 0.56, spd: 1.14, reach: 1.10, ai: 1.24 }
   ];
 
   const FR = {
@@ -460,13 +460,13 @@
       const r = Math.random();
       const aiMul = FOES[game.foeIdx].ai;
       if (dist > 620) {
-        ai.intent = r < 0.84 ? 'fwd' : 'wait'; ai.t = (0.20 + Math.random() * 0.26) / aiMul;
+        ai.intent = r < 0.84 ? 'fwd' : 'wait'; ai.t = (0.42 + Math.random() * 0.42) / aiMul;
       } else if (dist > 430) {
         ai.intent = r < 0.50 ? 'fwd' : r < 0.66 ? 'kick' : r < 0.80 ? 'punch' : 'back';
-        ai.t = (0.21 + Math.random() * 0.26) / aiMul;
+        ai.t = (0.42 + Math.random() * 0.42) / aiMul;
       } else {
         ai.intent = r < 0.28 ? 'punch' : r < 0.44 ? 'kick' : r < 0.62 ? 'block' : r < 0.82 ? 'back' : 'wait';
-        ai.t = (0.20 + Math.random() * 0.26) / aiMul;
+        ai.t = (0.42 + Math.random() * 0.42) / aiMul;
       }
     }
 
