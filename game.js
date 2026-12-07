@@ -211,7 +211,7 @@
   // ---------------------------------------------------------------- assets
   const IMG = { pl: null, foe: null };
   let assetsReady = false;
-  const SPRITE_FILES = ['sprites_pl.js', 'sprites_foe.js', 'sprites_foe2.js', 'sprites_foe3.js'];
+  const SPRITE_FILES = ['sprites_a.js', 'sprites_b.js', 'sprites_c.js'];
   function loadScript(src) {
     return new Promise((res) => {
       const s = document.createElement('script');
